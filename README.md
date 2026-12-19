@@ -192,6 +192,8 @@ model as <model>_audit_v9.xlsx.
 
 Two tiny example models are in examples/ (version 2 differs from
 version 1 and contains deliberate problems the checks should find).
+They carry a full CellDesigner layout, and examples/make_example_maps.R
+(plain R) writes them again.
 Older version of the script: archive/.
 
 The workflow around the script is in docs/PROTOCOL.md.
