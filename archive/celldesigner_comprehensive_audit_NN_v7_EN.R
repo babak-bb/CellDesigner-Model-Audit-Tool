@@ -49,7 +49,7 @@ library(tidyr)
 library(stringr)
 library(openxlsx)
 
-xml_path    <- "RAAS.xml"                       # <-- set this to your model's XML path
+xml_path    <- "model.xml"                       # <-- set this to your model's XML path
 output_xlsx <- "celldesigner_full_report.xlsx"
 
 doc <- read_xml(xml_path)

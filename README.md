@@ -10,8 +10,8 @@ CellDesigner's own UI and CSV exports cannot solve on their own.
 WHY THIS EXISTS
 ================================================================
 
-While building a large signaling-network model (RAAS pathway,
-~1,500+ species, 150+ complexes) in CellDesigner, I ran into a
+While building a large signaling-network model (~1,500+ species,
+150+ complexes) in CellDesigner, I ran into a
 series of inconsistencies that made it impossible to report
 simple, trustworthy numbers ("how many proteins/ions/species does
 this model have?") for a manuscript, and that occasionally caused
@@ -148,74 +148,60 @@ identification-related issues (6 and 7) have been reported to the
 CellDesigner development team.
 
 
-WHAT THE SCRIPT DOES
+WHAT THE SCRIPT DOES (v9)
 ================================================================
 
-celldesigner_comprehensive_audit.R parses the model XML and
-produces one Excel workbook with six sheets:
+celldesigner_comprehensive_audit_v9.R reads the model XML directly
+and writes ONE Excel workbook. The model is only read, never
+changed. See docs/GUIDE.md for every sheet in detail.
 
-Class_Summary
-Species vs. graphical-node (alias) counts per class (PROTEIN,
-ION, SIMPLE_MOLECULE, COMPLEX, GENE, RNA, PHENOTYPE, DEGRADED),
-split by inside/outside complexes, with the gap between the two
-broken into "explained by duplicated complex drawings" vs.
-"unexplained."
+  Overview                  one page: species, aliases, unique entities,
+                            reactions, HGNC / ChEBI lines and unique ids,
+                            unique PMIDs, number of findings
+  Class_Summary             species vs graphical nodes (aliases) per class
+  Annotation_Summary        HGNC / ChEBI lines, species with a code, unique ids
+  Annotation_Rule_Checks    codes in the wrong place (R1-R4)
+  Code_Conflicts            one code on several names / one name, several codes
+  Complex_Code_Check        does every complex carry its members' codes?
+  Reaction_Summary          reactions in total and by type, PMID coverage
+  Reaction_List             one row per reaction
+  Integrity_Checks          unused species/definitions, dangling references
+  Name_Hygiene              edge spaces, double spaces, odd characters
+  Species_Alias_Unified, Complex_Members, Duplicated_Complexes,
+  Suspicious_Reference_Duplicates, Review_Priority,
+  Suspicious_Name_Duplicates, Unique_Entities_List, Name_Variants
+  Compare_*                 only when an older version is given: what was
+                            added, removed or changed between two versions
 
-Species_Alias_Unified
-One row per species, with its total number of graphical instances
-(extra_instances = n_aliases - 1). Sorted by most-duplicated
-first - the starting point for manual review.
-
-Duplicated_Complexes
-Complexes that were drawn more than once on the diagram, with the
-class composition of each drawn instance.
-
-Suspicious_Duplicates
-Species (PROTEIN/GENE/RNA only) that share both a
-proteinReference/geneReference and a compartment - candidates for
-accidental copy/paste, after excluding legitimate state
-differences (phosphorylation, active/inactive, open/closed) via
-each species' celldesigner:state block.
-
-Complex_Members
-Full list of every species that is a member of a complex, with
-its parent complex.
-
-Review_Priority
-A combined, prioritized checklist (duplicated complexes +
-suspicious same-compartment duplicates) with an action_needed
-note per row.
-
-A companion script (find_naming_artifact_duplicates.R) further
-separates true accidental duplicates from cases where a
-leading/trailing space, hyphen, or underscore was used (knowingly
-or not) to work around CellDesigner's duplicate-name restriction,
-while still correctly excluding legitimate state-based
-differences.
+The same script analyses a submap exactly as it analyses a full map.
 
 
 USAGE
 ================================================================
 
-install.packages(c("xml2", "dplyr", "tidyr", "stringr", "openxlsx"))
+install.packages(c("xml2", "dplyr", "tidyr", "stringr", "tibble", "openxlsx"))
 
-Set xml_path at the top of the script to your model's XML file,
-then run:
+From a terminal:
 
-source("celldesigner_comprehensive_audit.R")
+  Rscript celldesigner_comprehensive_audit_v9.R model.xml
+  Rscript celldesigner_comprehensive_audit_v9.R new.xml old.xml   # compare two versions
 
-The script reads the model's namespaces explicitly (rather than
-relying on xml2's automatic namespace detection), which makes it
-robust on large models with thousands of repeated MIRIAM/
-annotation namespace declarations - a case where namespace
-auto-detection can silently under-count elements.
+Or in R / RStudio: edit xml_path (and optionally xml_path_old) at the
+top of the script and source() it. The workbook is written next to the
+model as <model>_audit_v9.xlsx.
+
+Two tiny example models are in examples/ (version 2 differs from
+version 1 and contains deliberate problems the checks should find).
+Older version of the script: archive/.
+
+The workflow around the script is in docs/PROTOCOL.md.
 
 
 REQUIREMENTS
 ================================================================
 
 R >= 4.0
-Packages: xml2, dplyr, tidyr, stringr, openxlsx
+Packages: xml2, dplyr, tidyr, stringr, tibble, openxlsx
 
 
 LICENSE
